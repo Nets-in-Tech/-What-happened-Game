@@ -21,7 +21,12 @@ function Start({time, updateTime}){
              setcolor("white")
         }, 2000); 
     };
-    
+  const handlescore=(clickedValue)=>{
+    if (clickedValue==rule){
+        setscore(score+1)
+    }
+    console.log("the score is" + score);
+  }
   useEffect(()=>{
     if (time>0){
       const timer = setTimeout(() => { 
@@ -54,7 +59,7 @@ const positions = useMemo(() => {
         <p>{time}</p>
         <div>
         {words.map( (word, index)=>(
-          <div className="word" style={{...positions[index], backgroundColor:color}} key={index} onClick={handlescore}>{word}</div>
+          <div onClick={() => handlescore(word)} className="word" style={{...positions[index], backgroundColor:color}} key={index}>{word}</div>
         ))
         }
         </div>
