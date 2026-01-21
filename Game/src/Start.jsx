@@ -76,7 +76,7 @@ function Start({time, updateTime}){
           <p> memorize the words u see, ater the timer ends find the asked word</p>
          <p>{play && "Find the Word: "}<b>{rule}</b></p>
         <p>{!play && time}</p>
-        <div className="Words">
+        <div className="words">
         {words.map( (word, index)=>(
           <div onClick={() => handlescore(word)} className="word" style={{...positions[index], backgroundColor:color}} key={index}>{word}</div>
         ))
@@ -91,7 +91,7 @@ function Start({time, updateTime}){
           <p>score: {score}</p>
           <button onClick={restart}>restart</button>
           </div>
-          }
+        }
      </>
     );
 }

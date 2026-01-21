@@ -11,7 +11,13 @@
   color: #888;
 }
 .words{
-  margin-top:100px;
+  position: fixed;
+  margin-top:1%;
+  border:5px solid red;
+  height:70%;
+  width:80%;
+  right:10%;
+  
 }
 .word{
   color:white;
