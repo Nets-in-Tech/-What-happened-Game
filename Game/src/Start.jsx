@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 function Start({time, updateTime}){
   const words=["apple", "ball", "cat", "dog", "herb"]
   const [page, setpage]=useState(false)
-  const [rule, setrule]=useState("don't forget to memorize where the words are")
+  const [rule, setrule]=useState("")
   const [color, setcolor]= useState("")
   const [score, setscore]=useState(0)
   const [result, setresult]=useState("")
+  const [play, setplay]=useState(false)
 
   const generatePositions = (words) => { 
     const getRandomPosition = () => { 
@@ -25,7 +26,7 @@ function Start({time, updateTime}){
      setcolor("")
      setpage(false);
      setscore(0);
-     setrule("don't forget to memorize where the words are");
+     setrule("");
      updateTime(5);
      setPositions(generatePositions(words));
   }
@@ -40,6 +41,7 @@ function Start({time, updateTime}){
              }
              rule();
              setcolor("white")
+             setplay(true)
         }, 2000); 
     };
   const handlescore=(clickedValue)=>{
@@ -71,22 +73,22 @@ function Start({time, updateTime}){
         </div>
         :
         <div>
-          <p>rule : memorize the words u see, ater the timer ends find the asked word</p>
-         <p>{rule}</p>
-        <p>{time}</p>
+          <p> memorize the words u see, ater the timer ends find the asked word</p>
+         <p>{play && "Find the Word: "}<b>{rule}</b></p>
+        <p>{!play && time}</p>
         <div className="Words">
         {words.map( (word, index)=>(
           <div onClick={() => handlescore(word)} className="word" style={{...positions[index], backgroundColor:color}} key={index}>{word}</div>
         ))
         }
         </div>
-        <p>{score}</p>
         </div>
         }
 
         {result &&
           <div className="fill">
           <p>{result}</p>
+          <p>score: {score}</p>
           <button onClick={restart}>restart</button>
           </div>
           }
