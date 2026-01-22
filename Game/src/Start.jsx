@@ -5,7 +5,7 @@ function Start({time, updateTime}){
   const words=["apple", "ball", "cat", "dog", "herb"]
   const [page, setpage]=useState(false)
   const [rule, setrule]=useState("")
-  const [color, setcolor]= useState("")
+  const [color, setcolor]= useState("black")
   const [score, setscore]=useState(0)
   const [result, setresult]=useState("")
   const [play, setplay]=useState(false)
@@ -23,11 +23,12 @@ function Start({time, updateTime}){
 
   const restart=()=>{
      setresult("");
-     setcolor("")
+     setcolor("black")
      setpage(false);
      setscore(0);
      setrule("");
      updateTime(5);
+     setplay(false);
      setPositions(generatePositions(words));
   }
   const handlefill=()=>{
@@ -69,14 +70,14 @@ function Start({time, updateTime}){
      <> 
         {page ?
         <div className="fill">
-          
+
         </div>
         :
         <div>
           <p> memorize the words u see, ater the timer ends find the asked word</p>
          <p>{play && "Find the Word: "}<b>{rule}</b></p>
         <p>{!play && time}</p>
-        <div className="words">
+        <div className="words bg-[url('../public/img1.jpg')] bg-cover bg-center">
         {words.map( (word, index)=>(
           <div onClick={() => handlescore(word)} className="word" style={{...positions[index], backgroundColor:color}} key={index}>{word}</div>
         ))
