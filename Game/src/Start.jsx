@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 
-
 function Start({time, updateTime}){
-  const words=["apple", "ball", "cat", "dog", "herb"]
+  const words=["apple", "ball", "cat", "dog"]
   const [page, setpage]=useState(false)
   const [rule, setrule]=useState("")
   const [color, setcolor]= useState("black")
@@ -10,16 +9,36 @@ function Start({time, updateTime}){
   const [result, setresult]=useState("")
   const [play, setplay]=useState(false)
 
-  const generatePositions = (words) => { 
-    const getRandomPosition = () => { 
-      const top = Math.floor(Math.random() * 80); 
-      const left = Math.floor(Math.random() * 80); 
-      return { top: `${top}%`, left: `${left}%` }; 
-    }; 
-    return words.map(() => getRandomPosition()); 
+  // Define slots: each slot is a safe zone rectangle
+const slots = [
+  { top: 50, left: 50, width: 100, height: 100 },
+  { top: 200, left: 150, width: 100, height: 100 },
+  { top: 350, left: 250, width: 100, height: 100 },
+  { top: 500, left: 100, width: 100, height: 100 },
+];
+
+// Track used slots
+function getRandomSlot(slots, used) { 
+  if (used.size >= slots.length) 
+    return { top: 0, left: 0 }; 
+  let slot; 
+  do { 
+    slot = slots[Math.floor(Math.random() * slots.length)]; 
+  } while (used.has(slot)); 
+  used.add(slot); 
+  return { 
+    top: slot.top + Math.random() * slot.height, 
+    left: slot.left + Math.random() * slot.width, 
   }; 
-  
-  const [positions, setPositions] = useState(() => generatePositions(words));
+}
+
+const [positions, setPositions] = useState(() => { 
+  const used = new Set(); 
+  return words.map(() => getRandomSlot(slots, used)); });
+
+function resetPositions() { 
+  const used = new Set(); 
+  const newPositions = words.map(() => getRandomSlot(slots, used)); setPositions(newPositions); }
 
   const restart=()=>{
      setresult("");
@@ -29,15 +48,17 @@ function Start({time, updateTime}){
      setrule("");
      updateTime(5);
      setplay(false);
-     setPositions(generatePositions(words));
+     resetPositions();
   }
+
+
   const handlefill=()=>{
         setpage(true); 
 
         setTimeout(() => { 
             setpage(false); 
             const rule = ()=>{
-               const index= Math.floor(Math.random() * 5);
+               const index= Math.floor(Math.random() * 4);
                setrule(words[index]);
              }
              rule();
@@ -78,10 +99,12 @@ function Start({time, updateTime}){
          <p>{play && "Find the Word: "}<b>{rule}</b></p>
         <p>{!play && time}</p>
         <div className="words bg-[url('../public/img1.jpg')] bg-cover bg-center">
-        {words.map( (word, index)=>(
-          <div onClick={() => handlescore(word)} className="word" style={{...positions[index], backgroundColor:color}} key={index}>{word}</div>
-        ))
-        }
+         {words.map((word, i) => (
+          <p key={word} onClick={()=>{handlescore(word)}} className="word" style={{ top: positions[i].top, left: positions[i].left, backgroundColor:color }} >
+            {word}
+          </p>
+        )
+      )}
         </div>
         </div>
         }
