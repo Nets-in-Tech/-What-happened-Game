@@ -1,122 +1,147 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
-function Start({time, updateTime}){
-  const words=["apple", "ball", "cat", "dog"]
-  const [page, setpage]=useState(false)
-  const [rule, setrule]=useState("")
-  const [color, setcolor]= useState("black")
-  const [score, setscore]=useState(0)
-  const [result, setresult]=useState("")
-  const [play, setplay]=useState(false)
+function Start({ time, updateTime }) {
+  const words = ["apple", "ball", "cat", "dog"];
+  const [page, setPage] = useState(false);
+  const [rule, setRule] = useState("");
+  const [color, setColor] = useState("black");
+  const [score, setScore] = useState(0);
+  const [result, setResult] = useState("");
+  const [play, setPlay] = useState(false);
 
-  // Define slots: each slot is a safe zone rectangle
-const slots = [
-  { top: 50, left: 50, width: 100, height: 100 },
-  { top: 200, left: 150, width: 100, height: 100 },
-  { top: 350, left: 250, width: 100, height: 100 },
-  { top: 500, left: 100, width: 100, height: 100 },
-];
+  // Ref to measure parent container
+  const matrixRef = useRef(null);
+  const [cols, setCols] = useState(0);
+  const [rows, setRows] = useState(0);
 
-// Track used slots
-function getRandomSlot(slots, used) { 
-  if (used.size >= slots.length) 
-    return { top: 0, left: 0 }; 
-  let slot; 
-  do { 
-    slot = slots[Math.floor(Math.random() * slots.length)]; 
-  } while (used.has(slot)); 
-  used.add(slot); 
-  return { 
-    top: slot.top + Math.random() * slot.height, 
-    left: slot.left + Math.random() * slot.width, 
-  }; 
-}
+  // Calculate matrix dimensions after mount
+  useEffect(() => {
+    if (matrixRef.current) {
+      const parentWidth = matrixRef.current.offsetWidth;
+      const parentHeight = matrixRef.current.offsetHeight;
+      const cellSize = 100;
+      const gap = 10; // Tailwind gap-2 = 0.5rem ≈ 8px, adjust as needed
 
-const [positions, setPositions] = useState(() => { 
-  const used = new Set(); 
-  return words.map(() => getRandomSlot(slots, used)); });
+      const n = Math.floor((parentWidth) / (cellSize + gap));
+      const m = Math.floor((parentHeight) / (cellSize + gap));
 
-function resetPositions() { 
-  const used = new Set(); 
-  const newPositions = words.map(() => getRandomSlot(slots, used)); setPositions(newPositions); }
+      setCols(n);
+      setRows(m);
+    }
+  }, []);
 
-  const restart=()=>{
-     setresult("");
-     setcolor("black")
-     setpage(false);
-     setscore(0);
-     setrule("");
-     updateTime(5);
-     setplay(false);
-     resetPositions();
-  }
-
-
-  const handlefill=()=>{
-        setpage(true); 
-
-        setTimeout(() => { 
-            setpage(false); 
-            const rule = ()=>{
-               const index= Math.floor(Math.random() * 4);
-               setrule(words[index]);
-             }
-             rule();
-             setcolor("white")
-             setplay(true)
-        }, 2000); 
+  // Generate random positions
+  function getRandomCell(used) {
+    if (used.size >= rows * cols) return { row: 1, col: 1 };
+    let index;
+    do {
+      index = Math.floor(Math.random() * rows * cols);
+    } while (used.has(index));
+    used.add(index);
+    return {
+      row: Math.floor(index / cols) + 1,
+      col: (index % cols) + 1,
     };
-  const handlescore=(clickedValue)=>{
-    if (clickedValue===rule){
-        setscore(score+1)
-        setresult("correct");
-    }
-    else{
-      setresult("wrong")
-    }
   }
-  useEffect(()=>{
-    if (time>0){
-      const timer = setTimeout(() => { 
-        updateTime(time-1); 
-      }, 1000);
-      if (time===1){
-        handlefill();
+
+  const [positions, setPositions] = useState(() => {
+    const used = new Set();
+    return words.map(() => getRandomCell(used));
+  });
+
+  function resetPositions() {
+    const used = new Set();
+    const newPositions = words.map(() => getRandomCell(used));
+    setPositions(newPositions);
+  }
+
+  const restart = () => {
+    setResult("");
+    setColor("black");
+    setPage(false);
+    setScore(0);
+    setRule("");
+    updateTime(5);
+    setPlay(false);
+    resetPositions();
+  };
+
+  const handleFill = () => {
+    setPage(true);
+    setTimeout(() => {
+      setPage(false);
+      const index = Math.floor(Math.random() * words.length);
+      setRule(words[index]);
+      setColor("white");
+      setPlay(true);
+    }, 2000);
+  };
+
+  const handleScore = (clickedValue) => {
+    if (clickedValue === rule) {
+      setScore(score + 1);
+      setResult("correct");
+    } else {
+      setResult("wrong");
     }
+  };
+
+  useEffect(() => {
+    if (time > 0) {
+      const timer = setTimeout(() => {
+        updateTime(time - 1);
+      }, 1000);
+      if (time === 1) {
+        handleFill();
+      }
       return () => clearTimeout(timer);
     }
-  },[time])
+  }, [time]);
 
-    return(
-     <> 
-        {page ?
-        <div className="fill">
-
-        </div>
-        :
+  return (
+    <>
+      {page ? (
+        <div className="fill"></div>
+      ) : (
         <div>
-          <p> memorize the words u see, ater the timer ends find the asked word</p>
-         <p>{play && "Find the Word: "}<b>{rule}</b></p>
-        <p>{!play && time}</p>
-        <div className="words bg-[url('../public/img1.jpg')] bg-cover bg-center">
-         {words.map((word, i) => (
-          <p key={word} onClick={()=>{handlescore(word)}} className="word" style={{ top: positions[i].top, left: positions[i].left, backgroundColor:color }} >
-            {word}
-          </p>
-        )
-      )}
-        </div>
-        </div>
-        }
+          <p>Memorize the words you see, after the timer ends find the asked word</p>
+          <p>{play && "Find the Word: "} <b>{rule}</b></p>
+          <p>{!play && time}</p>
 
-        {result &&
-          <div className="fill">
-          <p>{result}</p>
-          <p>score: {score}</p>
-          <button onClick={restart}>restart</button>
+          <div
+            ref={matrixRef}
+            className="matrixContainer grid gap-2 bg-[url('../public/img1.jpg')] bg-cover bg-center w-[80vw] h-[600px]"
+            style={{
+              gridTemplateColumns: `repeat(auto-fill, 100px)`,
+              gridAutoRows: `100px`,
+            }}
+          >
+            {words.map((word, i) => (
+              <p key={word}
+                onClick={() => handleScore(word)}
+                className="flex items-center justify-center font-bold text-blue-600 cursor-pointer"
+                style={{
+                  gridRow: positions[i].row,
+                  gridColumn: positions[i].col,
+                  backgroundColor: color,
+                }}
+              >
+                {word}
+              </p>
+            ))}
           </div>
-        }
-     </>
-    );
+        </div>
+      )}
+
+      {result && (
+        <div className="fill">
+          <p>{result}</p>
+          <p>Score: {score}</p>
+          <button onClick={restart}>Restart</button>
+        </div>
+      )}
+    </>
+  );
 }
+
 export default Start;
