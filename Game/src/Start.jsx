@@ -110,7 +110,7 @@ function Start({ time, updateTime }) {
 
           <div
             ref={matrixRef}
-            className="matrixContainer grid gap-2 bg-[url('../public/img1.jpg')] bg-cover bg-center w-[80vw] h-[600px]"
+            className="matrixContainer grid gap-2 bg-[url('../img1.jpg')] bg-cover bg-center w-[80vw] h-[600px]"
             style={{
               gridTemplateColumns: `repeat(auto-fill, 100px)`,
               gridAutoRows: `100px`,
