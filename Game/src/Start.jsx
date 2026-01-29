@@ -118,7 +118,7 @@ function Start({ time, updateTime }) {
           >
             {words.map((word, i) => (
               <p key={word}
-                onClick={() => handleScore(word)}
+                onClick={play && (() => handleScore(word))}
                 className="flex items-center justify-center font-bold text-blue-600 cursor-pointer"
                 style={{
                   gridRow: positions[i].row,
