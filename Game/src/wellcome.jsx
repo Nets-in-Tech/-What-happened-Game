@@ -1,6 +1,13 @@
+import { useGameStore } from "./store";
 
-function Wellcome({onstart}){
+function Wellcome(){
+const incrementTime = useGameStore((state) => state.incrementTime); 
+const togglePage = useGameStore((state) => state.togglePage);
 
+const handleStart = () => { 
+  togglePage(); 
+  incrementTime(5); 
+};
 
     return(
      <div className="fixed top-0 left-0 right-0 h-full flex flex-col items-center justify-center border">
@@ -13,7 +20,7 @@ function Wellcome({onstart}){
          <li className="mb-2">you will be asked a where a word was before the darkness</li>
          <li className="mb-2">you remember its place and find it, then u win. if not you fail</li>
        </ul>
-       <button onClick={onstart} >Start game</button>
+       <button onClick={handleStart} >Start game</button>
        
      </div>
     );

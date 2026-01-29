@@ -1,6 +1,9 @@
 import { useEffect, useState, useRef } from "react";
+import { useGameStore } from "./store";
 
-function Start({ time, updateTime }) {
+function Start() {
+  const time = useGameStore((state) => state.time); 
+  const updateTime = useGameStore((state) => state.setTime); 
   const words = ["apple", "ball", "cat", "dog"];
   const [page, setPage] = useState(false);
   const [rule, setRule] = useState("");
