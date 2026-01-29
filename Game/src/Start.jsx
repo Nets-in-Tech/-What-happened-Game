@@ -104,13 +104,14 @@ function Start({ time, updateTime }) {
         <div className="fill"></div>
       ) : (
         <div>
-          <p>Memorize the words you see, after the timer ends find the asked word</p>
-          <p>{play && "Find the Word: "} <b>{rule}</b></p>
-          <p>{!play && time}</p>
-
+          <div className="flex flex-col">
+          <p className="mb-4 mx-auto">Memorize the words you see, after the timer ends find the asked word</p>
+          <p className="mb-4 text-xl m-auto">{play && "Find the Word: "} <b>{rule}</b></p>
+          <p className="mb-4 m-auto">{!play && time}</p>
+          </div>
           <div
             ref={matrixRef}
-            className="matrixContainer grid gap-2 bg-[url('../img1.jpg')] bg-cover bg-center w-[80vw] h-[600px]"
+            className="matrixContainer grid gap-2 bg-[url('../img1.jpg')] bg-cover bg-center w-[80vw] h-[75vh]"
             style={{
               gridTemplateColumns: `repeat(auto-fill, 100px)`,
               gridAutoRows: `100px`,
@@ -119,7 +120,7 @@ function Start({ time, updateTime }) {
             {words.map((word, i) => (
               <p key={word}
                 onClick={play && (() => handleScore(word))}
-                className="flex items-center justify-center font-bold text-blue-600 cursor-pointer"
+                className="flex items-center justify-center font-bold text-white cursor-pointer rounded-lg"
                 style={{
                   gridRow: positions[i].row,
                   gridColumn: positions[i].col,
@@ -134,9 +135,9 @@ function Start({ time, updateTime }) {
       )}
 
       {result && (
-        <div className="fill">
-          <p>{result}</p>
-          <p>Score: {score}</p>
+        <div className="bg-gray-800 w-full h-full top-0 left-0 fixed flex flex-col items-center justify-center">
+          <p className="mb-4 text-2xl">{result}</p>
+          <p className="mb-4 text-2xl">Score: {score}</p>
           <button onClick={restart}>Restart</button>
         </div>
       )}
